@@ -22,6 +22,7 @@ case "$PACKAGE_MGR" in
 		;;
 	"apt_get" )
 		DEBIAN_FRONTEND=noninteractive apt-get -y update &&
+                DEBIAN_FRONTEND=noninteractive apt-get -y upgrade &&
 		DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends apt-utils unzip rsync
 		DEBIAN_FRONTEND=noninteractive apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false
 		rm -rf /var/lib/apt/lists/*

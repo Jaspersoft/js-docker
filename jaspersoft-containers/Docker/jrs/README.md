@@ -22,7 +22,7 @@
   - [Using Docker Run](#using-docker-run-2)
 - [Deploying the Application in Cluster Mode](#deploying-the-application-in-cluster-mode)
 - [Deploying JasperReports Server and Scalable Query Engine](#deploying-jasperreports-server-and-scalable-query-engine)
-  <!-- /TOC -->`
+  <!-- /TOC -->
   </details>
 
 # Introduction
@@ -49,13 +49,13 @@ To deploy JasperReports&reg; Server Cluster from scratch using **docker compose*
 |Dockerfile|JasperReports® Server web application image based on Tomcat.|
 |Dockerfile.buildomatic|JasperReports® Server buildomatic image. It initializes repository, keystore, import, and export.|
 |docker-compose.yml|Configuration file for running web app and buildomatic images via docker-compose.|
-|cluster-docker-compose.file|Configuration file for running web app images in cluster mode by using HAProxy load balancer via docker-compose.|
+|cluster-docker-compose.yml|Configuration file for running web app images in cluster mode by using HAProxy load balancer via docker-compose.|
 
 
 # Installer Setup
 
 1. Run `cd <YOUR_SYSTEM_DIR>`.
-2. Clone the js-docker repository to the current directory:<br/>`git clone git@github.com:TIBCOSoftware/js-docker.git`
+2. Clone the js-docker repository to the current directory:<br/>`git clone git@github.com:Jaspersoft/js-docker.git`
 3. `cd <CONTAINER_PATH>` and Download a commercial edition of JasperReports® Server WAR File installer zip into the current directory.
 4. Run `cd <CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/scripts` and then run `./unpackWARInstaller.sh`.
 
@@ -70,12 +70,12 @@ These variables are passed to the command line with `--build-arg` for docker bui
 |INSTALL_CHROMIUM| Whether Chrome installed. **Note: Cloud Software Group, Inc. is not liable for license violation of chrome. Users must provide consent to install Chrome by selecting INSTALL_CHROMIUM as true to acknowledge the terms.**| false|
 |JASPERREPORTS_SERVER_APP_IMAGE_NAME| Name of the JasperReports® Server image | jasperserver-webapp|
 |JASPERREPORTS_SERVER_BUILDOMATIC_IMAGE_NAME| Name of the JasperReports® Server buildomatic image | jasperserver-buildomatic|
-|JASPERREPORTS_SERVER_VERSION|Version number of JasperReports® Server|10.0.0|
-|JASPERREPORTS_SERVER_APP_IMAGE_TAG|Image tag of the JasperReports® Server web app |10.0.0|
-|JASPERREPORTS_SERVER_BUILDOMATIC_IMAGE_TAG|Image tag of the JasperReports® Server buildomatic |10.0.0|
-|TOMCAT_BASE_IMAGE|Tomcat Docker image certified for the version of JasperReports® Server being deployed based on Ubuntu and Amazon Linux 2. It is of two types "tomcat:10.1.43-jdk17-temurin" for Ubuntu and "tomcat:10-jdk17-corretto" for Amazon Linux 2 |tomcat:10.1.43-jdk17-temurin|
+|JASPERREPORTS_SERVER_VERSION|Version number of JasperReports® Server|10.1.0|
+|JASPERREPORTS_SERVER_APP_IMAGE_TAG|Image tag of the JasperReports® Server web app |10.1.0|
+|JASPERREPORTS_SERVER_BUILDOMATIC_IMAGE_TAG|Image tag of the JasperReports® Server buildomatic |10.1.0|
+|TOMCAT_BASE_IMAGE|Tomcat Docker image certified for the version of JasperReports® Server being deployed based on Ubuntu and Amazon Linux 2. It is of two types "tomcat:10.1.63-jdk17-temurin-noble" and "tomcat:10.1.63-jdk21-temurin-noble" for Ubuntu and "tomcat:10-jdk17-corretto" for Amazon Linux 2 |tomcat:10.1.63-jdk17-temurin-noble|
 |JDK_BASE_IMAGE|Java Docker image certified for the version of JasperReports® Server being deployed based on Ubuntu and Amazon Linux 2023. It is of two types "eclipse-temurin:17-jdk-noble" and "amazoncorretto:17-al2023-jdk"|eclipse-temurin:17-jdk-noble|
-RELEASE_DATE|Release date of JasperReports® Server | May 13, 2022 |
+|RELEASE_DATE|Release date of JasperReports® Server | May 13, 2022 |
 |JS_INSTALL_TARGETS| Used for repository setup, import, and export. Provides all the lists of ANT targets to perform any buildomatic action in JasperReports® Server. For more information, see the JasperReports® Server documentation . |gen-config pre-install-test-pro prepare-all-pro-dbs-normal|
 
 # Building the Images 
@@ -111,11 +111,11 @@ Update the chrome.path in `Docker/jrs/resources/default-properties/default_maste
 
 **Note on Chromium being replaced with Chrome**
 
-Chromium has been replaced with Chrome because the Tomcat base image (based on Ubuntu) does not support installing Chromium in the container.If you are using your own custom Tomcat image based on Debian and need Chromium, uncomment lines 33–35 and comment out the Chrome section (lines 38–51) in:
+Chromium has been replaced with Chrome because the Tomcat base image (based on Ubuntu) does not support installing Chromium in the container. If you are using your own custom Tomcat image based on Debian and need Chromium, uncomment lines 33–35 and comment out the Chrome section (lines 38–51) in:
 
 jaspersoft-containers/Docker/jrs/scripts/installPackagesForJasperserver-pro.sh
 
-JasperReports Server requires the installation of Google Chrome to enable the export functionality. The users must provide consent to install chrome. If you wish to proceed with the installation of Chrome, review the Google Terms of Service and Google Chrome and ChromeOS Additional Terms of Service, and select INSTALL_CHROMIUM as true to acknowledge the terms.We opted to utilize the established INSTALL_CHROMIUM property rather than introducing new variables. This decision ensures stability across all affected files while successfully executing the Chrome installation.
+JasperReports Server requires the installation of Google Chrome to enable the export functionality. The users must provide consent to install chrome. If you wish to proceed with the installation of Chrome, review the Google Terms of Service and Google Chrome and ChromeOS Additional Terms of Service, and select INSTALL_CHROMIUM as true to acknowledge the terms. We opted to utilize the established INSTALL_CHROMIUM property rather than introducing new variables. This decision ensures stability across all affected files while successfully executing the Chrome installation.
 For more information about Chrome/Chromium in JasperReports Server, see the JasperReports Server Administrator Guide.
 
 **Note on Chrome/Chromium /dev/shm size limit**
@@ -132,7 +132,17 @@ By default, Chrome/Chromium uses /dev/shm that has 64MB storage to store its int
 
 If you see the Chrome/Chromium issue in JasperReports® Server using Docker deployment, uncomment the following line in `scripts/entrypoint.sh`.
         
-    echo 'net.sf.jasperreports.chrome.argument.no-sandbox=true' >>$CATALINA_HOME/webapps/jasperserver-pro/WEB-INF/classes/jasperreports.properties` 
+    echo 'net.sf.jasperreports.chrome.argument.no-sandbox=true' >>$CATALINA_HOME/webapps/jasperserver-pro/WEB-INF/classes/jasperreports.properties 
+
+**Note on Chrome/Chromium export failures with newer Chrome versions**
+
+With recent Chrome versions (reported with Chrome 158), dashboard export can fail with the error `ERR_BLOCKED_BY_CLIENT`. To resolve it, uncomment the following lines in `scripts/entrypoint.sh`. Each command spans two lines, so uncomment both lines of each command.
+
+    grep -qi 'chrome.argument.disable-features' $CATALINA_HOME/webapps/jasperserver-pro/WEB-INF/classes/jasperreports.properties || \
+      echo 'net.sf.jasperreports.chrome.argument.disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable' >> $CATALINA_HOME/webapps/jasperserver-pro/WEB-INF/classes/jasperreports.properties
+
+    sed -i -r 's|deploy.base.local.url=.*|deploy.base.local.url=http://localhost:8080/jasperserver-pro|g' \
+      $CATALINA_HOME/webapps/jasperserver-pro/WEB-INF/js.config.properties
 
 ### JasperReports® Server and Buildomatic customization
 If you plan to work with **default** JasperReports® Server and buildomatic setup, you can skip this step. In case if you want to apply certain configurations or customizations, for example, changing some settings in `jasperserver-pro/WEB-INF/classes/jasperreports.properties` or some `jasperserver-pro/WEB-INF/applicationContext-*` files, refer to:
@@ -194,7 +204,7 @@ If you plan to work with **default** JasperReports® Server and buildomatic setu
 ## Using Docker Run
 
 ### Repository Setup Using Docker Container
-    docker run --name repository -e POSTGRES_PASSWORD=postgres -d postgres:12
+    docker run --name repository -e POSTGRES_PASSWORD=postgres -d postgres:15-alpine3.25
     
     Without Samples
     

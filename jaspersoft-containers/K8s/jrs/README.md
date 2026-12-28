@@ -51,7 +51,7 @@ These parameters and values are the same as parameters in `K8s/jrs/helm/values.y
 | Parameter                                                        | Description                                                                                                                                                             | default Value                                                                                                                                                               |
 |------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | replicaCount                                                     | Number of pods                                                                                                                                                          | 1 (It will not come into effect if autoscaling is enabled.)                                                                                                                 | 
-| jrsVersion                                                       | JasperReports® Server release version                                                                                                                                   | 10.0.0                                                                                                                                                                       | 
+| jrsVersion                                                       | JasperReports® Server release version                                                                                                                                   | 10.1.0                                                                                                                                                                       | 
 | image.tag                                                        | Name of the JasperReports® Server webapp image tag                                                                                                                      | JasperReports® Server Release Version                                                                                                                                       |
 | image.name                                                       | Name of the JasperReports® Server webapp image                                                                                                                          | jasperserver-webapp                                                                                                                                                         |
 | image.pullPolicy                                                 | Docker image pull policy                                                                                                                                                | IfNotPresent                                                                                                                                                                |
@@ -122,11 +122,11 @@ These parameters and values are the same as parameters in `K8s/jrs/helm/values.y
 | ingress.tls                                                      | Adds TLS secret name to allow secure traffic                                                                                                                            | null                                                                                                                                                                        | 
 | scalableQueryEngine.enabled                                      | Deploy and configure Scalable Query Engine                                                                                                                              | false                                                                                                                                                                       |
 | scalable-query-engine.replicaCount                               | Number of pods for Scalable Query Engine                                                                                                                                | 1                                                                                                                                                                           |
-| scalable-query-engine.image.tag                                  | Scalable Query Engine image tag                                                                                                                                         | 10.0.0                                                                                                                                                                       |
+| scalable-query-engine.image.tag                                  | Scalable Query Engine image tag                                                                                                                                         | 10.1.0                                                                                                                                                                       |
 | scalable-query-engine.image.name                                 | Name of the Scalable Query Engine image                                                                                                                                 | null                                                                                                                                                                        |
 | scalable-query-engine.image.pullPolicy                           | Scalable Query Engine image pull policy                                                                                                                                 | ifNotPresent                                                                                                                                                                |
 | scalable-query-engine.autoscaling.enabled                        | Enables the HPA for Scalable Query Engine                                                                                                                               | true                                                                                                                                                                        |
-| scalable-query-engine.drivers.image.tag                          | Scalable Query Engine Drivers image tag                                                                                                                                 | 10.0.0                                                                                                                                                                       |
+| scalable-query-engine.drivers.image.tag                          | Scalable Query Engine Drivers image tag                                                                                                                                 | 10.1.0                                                                                                                                                                       |
 | scalable-query-engine.drivers.image.name                         | Scalable Query Engine Drivers image name                                                                                                                                | null                                                                                                                                                                        |
 | scalable-query-engine.kubernetes-ingress.controller.service.type | Scalable Query Engine Service Type                                                                                                                                      | ClusterIP                                                                                                                                                                   |
 | autoscaling.enabled                                              | Scales the JasperReports Server application,  **Note:** Make sure metric server is installed or metrics are enabled                                                     | false                                                                                                                                                                       |
@@ -196,7 +196,7 @@ db:
     dbPassword: postgres
 ```
 
-**Note** that in this example, the `jasperserver` database was pre-created using the PostgreSQL Helm chart from this guide, and it is part of the same Kubernetes cluster in the default namespace.
+**Note** that in this example, the `jasperserver` database was pre-created using the PostgreSQL  from this guide, and it is part of the same Kubernetes cluster in the default namespace.
 If JasperReports® Server is deployed in a different namespace or cluster, update the `dbHost` parameter in the following format: `<helm-name>-postgresql.<namespace>.svc.cluster.<cluster-name>`.
 If the JasperReports® Server repository database is deployed remotely, such as in AWS RDS, then set the `dbHost` to a value that is accessible from the Kubernetes cluster.  
 
@@ -307,8 +307,8 @@ or update your custom secret file `K8s/jrs/helm/templates/envsecret.yaml` with a
     AUDIT_DB_PASSWORD: audit-password
 ```
 4. Build the docker images for JasperReports® Server, and Scalable Query Engine (see the [Docker JasperReports Server readme](../../Docker/jrs#readme) and [Docker Scalable Query Engine readme](../../Docker/scalableQueryEngine#readme) ).
-5. Generate the keystore and copy it to the `k8s/jrs/helm/secrets/keystore` folder, see here for [Keystore Generation ](../../Docker/jrs#keystore-generation).
-6. Copy the JasperReports® Server license to the `k8s/jrs/helm/secrets/license` folder.
+5. Generate the keystore and copy it to the `K8s/jrs/helm/secrets/keystore` folder, see here for [Keystore Generation ](../../Docker/jrs#keystore-generation).
+6. Copy the JasperReports® Server license to the `K8s/jrs/helm/secrets/license` folder.
 
 ## Cache Configuration
   JasperReports® Server uses Infinispan as its default caching mechanism to enhance performance and reduce database load.
@@ -352,22 +352,27 @@ Elasticsearch and Kibana charts are added as a dependency in the main chart and 
 - To access kibana dashboard while using cluster ip as service type, run the following command.
   `` HOST_NAME:NODE_PORT ``
 
-For more information and configuration, see the [Official Docs](https://artifacthub.io/packages/helm/bitnami/elasticsearch)
+For more information and configuration, see the [Official Docs](https://github.com/elastic/helm-charts)
 
 **Note:** If any changes are made in the Elasticsearch chart for Elasticsearch host and port,then the same must be updated accordingly in FLUENT_ELASTICSEARCH_HOST or FLUENT_ELASTICSEARCH_PORT for Fluentd.
 
 ## Repository DB Does Not Exist
 
--  To set up the Repository DB in K8s cluster, run the below command. For this, we are using bitnami/postgresql Helm chart. See the [Official Docs](https://artifacthub.io/packages/helm/bitnami/postgresql) to configure the DB in cluster mode.
+-  To set up the Repository DB in the K8s cluster, use the PostgreSQL manifest provided in `K8s/jrs/postgresql/repository-postgresql.yaml`. It runs the official PostgreSQL image as a StatefulSet with a persistent volume.
 
-`helm install repository bitnami/postgresql --set auth.postgresPassword=postgres --set image.tag=latest --set primary.resourcesPreset="" --set primary.resources.requests.memory=512Mi --set primary.resources.limits.memory=512Mi --namespace jrs --create-namespace`
+- Create the namespace if it does not exist:
 
+`kubectl create namespace jrs`
+
+- Deploy the database:
+
+Go to `jaspersoft-containers/K8s`
+
+`kubectl apply -f jrs/postgresql/repository-postgresql.yaml -n jrs`
 
 - Check the pods status and make sure pods are in a running state.
 
-- If Namespace already exists, remove `--create-namespace` parameter.
-
-- Go to `jaspersoft-containers/k8s` and update the jrs/helm/values.yaml, see the [Parameter](#parameters) section for more information.
+- Go to `jaspersoft-containers/K8s` and update the jrs/helm/values.yaml, see the [Parameter](#parameters) section for more information.
   
 - Set **buildomatic.enabled=true** for repository setup. By default samples are included, if it is not required, set **buildomatic.includeSamples=false**
 
@@ -427,7 +432,7 @@ In case if you want to control traffic on AWS Application Load Balancer side ins
 3. Find ``<CONTAINER_PATH>/jaspersoft-containers/K8s/jrs/helm/Chart.yaml``, and comment out dependency on HAProxy chart:
 
         - name: kubernetes-ingress
-          version: 1.29.3
+          version: 1.58.3
           repository: "@haproxytech"
           condition: ingress.enabled
 
@@ -475,13 +480,13 @@ In case if you want to control traffic on AWS Application Load Balancer side ins
  
 ## Installation
 
-1. Clone the jaspersoft-containers ``git clone git@github.com:TIBCOSoftware/js-docker.git``.
+1. Clone the js-docker ``git clone git@github.com:Jaspersoft/js-docker.git``.
 2. Run ``cd <CONTAINER_PATH>`` and download a commercial edition of JasperReports® Server WAR File installer zip to your current directory.
 <br />**Note:**  CONTAINER_PATH=<YOUR_SYSTEM_DIR>/js-docker
 3. Run ``cd <CONTAINER_PATH>/jaspersoft-containers/Docker/jrs`` and update the `.env` if you need to change the version, tags, chrome/chromium installation, etc.
 4. Run ``cd <CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/scripts`` and then run ``./unpackWARInstaller.sh`` to unzip the installer file.
 5. Update the dbHost in ``<CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/resources/default-properties/default_master.properties`` with the name ``repository-postgresql.<k8s-namespace>.svc.cluster.local`` to create DB in K8s cluster. 
-<br />**Note:** In the following steps PostgreSQL chart will be deployed into namespace called `jrs`, in such case `dbHost=repository-postgresql.jrs.svc.cluster.local`
+<br />**Note:** In the following steps PostgreSQL  will be deployed into namespace called `jrs`, in such case `dbHost=repository-postgresql.jrs.svc.cluster.local`
 6. Configure Chrome/Chromium and chrome/chromium properties, if needed. Refer to [this doc](../../Docker/jrs#chromechromium-configuration)
 7. Apply customizations to JasperReports® Server webapp and buildomatic images. Refer to [this doc](../../Docker/jrs#jasperreports-server-and-buildomatic-customization)
 8. Run ``cd <CONTAINER_PATH>/jaspersoft-containers/Docker/jrs`` and then run ``docker-compose build`` to build the images.
@@ -492,21 +497,22 @@ In case if you want to control traffic on AWS Application Load Balancer side ins
 13. Run ``cd <CONTAINER_PATH>/jaspersoft-containers/K8s``.
 14. Add dependency chart repositories. 
 
-        helm repo add bitnami https://charts.bitnami.com/bitnami
         helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+        helm repo add bitnami https://charts.bitnami.com/bitnami
         helm repo add haproxytech https://haproxytech.github.io/helm-charts
         helm repo add elastic https://helm.elastic.co
 
 15. Run ``helm dependencies update jrs/helm``. 
-16. Install the PostgreSQL chart: 
+16. Install the PostgreSQL database: 
    
 ```
-helm install repository bitnami/postgresql --set auth.postgresPassword=postgres --namespace jrs --create-namespace
+kubectl create namespace jrs
+kubectl apply -f jrs/postgresql/repository-postgresql.yaml -n jrs
 ```
 
-**Note:** Remove ``--create-namespace`` if ``jrs`` namespace already exists in the cluster.
+**Note:** Skip `kubectl create namespace jrs` if the `jrs` namespace already exists in the cluster.
   
-Check pods status in the jrs namespace for PostgreSQL helm chart and make sure it is up and running:
+Check pods status in the jrs namespace for PostgreSQL and make sure it is up and running:
  
 ```
 kubectl get pods -n jrs
@@ -550,14 +556,13 @@ kubectl get secret --namespace jrs  jrs-grafana -o jsonpath="{.data.admin-passwo
 22. If namespace or ports are changed, see the helm output for correct commands to access the application.
  
 # Troubleshooting
-- sometimes bitnami/postgresql chart config can be updated and argument which sets password can be renamed. JasperReports® Server by default expects `dbPassword=postgres` in `<CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/resources/default-properties/default_master.properties`. To resolve this problem, there are two options:
-  - set new dbPassword at ``<CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/resources/default-properties/default_master.properties`` and rebuild jasperserver-webapp and jasperserver-buildomatic images using `docker-compose build`, and finaly push images to repository
-  - delete PostgreSQL chart and deploy it with password set as `postgres`  
+- JasperReports® Server by default expects `dbPassword=postgres` in `<CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/resources/default-properties/default_master.properties`. 
+  - If you changed the password in `repository-postgresql.yaml`, set same dbPassword at `<CONTAINER_PATH>/jaspersoft-containers/Docker/jrs/resources/default-properties/default_master.properties` and rebuild jasperserver-webapp and jasperserver-buildomatic images using `docker-compose build`, and finaly push images to repository.
 - If job/jasperserver-buildomatic fail with **ERROR** status, check jasperserver-buildomatic pods logs by:
     ``kubectl logs pod/jasperserver-buildomatic-<id> -n jrs``
 - If repository database setup fails due to password authentication:
-  - delete jrs chart: ``helm uninstall jrs -n jrs``. Note: sometimes it can't be removed from helm, then remove using plain ``kubectl delete pod/jasperserver-buildomatic-<id>`` and `kubectl delete job/jasperserver-buildomatic` 
-  - delete the PostgreSQL helm chart: ``helm uninstall repository -n jrs``
-  - delete the persistent volume claim (get pvc name first): ``kubectl delete pvc data-repository-postgresql-0 -n jrs``
-  - then re-install the PostgreSQL chart by setting the password ``--set auth.postgresPassword=postgres``
+  - delete jrs chart: ``helm uninstall jrs -n jrs``. Note: sometimes it can't be removed from helm, then remove using plain `kubectl delete pod/jasperserver-buildomatic-<id>` and `kubectl delete job/jasperserver-buildomatic` 
+  - delete the PostgreSQL resources: kubectl delete -f jrs/postgresql/repository-postgresql.yaml -n jrs
+  - delete the persistent volume claim (get pvc name first): `kubectl delete pvc data-repository-postgresql-0 -n jrs`
+  - correct the password in `repository-postgresql.yaml` and apply it again
 - If you encounter an issue with deployment due to keystore issues, check the [Keystore Generation](../../Docker/jrs#keystore-generation) steps to resolve this issue.

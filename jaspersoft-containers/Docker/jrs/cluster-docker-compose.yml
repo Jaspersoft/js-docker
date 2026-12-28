@@ -28,7 +28,7 @@ services:
 
   ####### Loadbalancer to manage the JRS Instances and session replication
   haproxy:
-    image: haproxy:2.3.9-alpine
+    image: haproxy:3.0.33-alpine3.25
     networks:
       - jrs_network
     ports:
@@ -41,7 +41,7 @@ services:
 
   ##### JasperReportServer Repository
   repository:
-    image: postgres:12
+    image: postgres:15-alpine3.25
     networks:
       - jrs_network
     ports:
