@@ -74,6 +74,8 @@ spec:
                 value: cri
               - name: FLUENT_CONTAINER_TAIL_EXCLUDE_PATH
                 value: /var/log/containers/fluent*
+              - name: FLUENT_KUBERNETES_METADATA_SKIP_LABELS
+                value: "true"
           resources:
             limits:
               memory: 512Mi

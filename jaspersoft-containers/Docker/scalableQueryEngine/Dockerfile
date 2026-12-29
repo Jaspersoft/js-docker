@@ -3,14 +3,14 @@
 # in the license file that is distributed with this file
 
 #ARG JDK_BASE_IMAGE=amazoncorretto:17-al2023-jdk
-#ARG JDK_BASE_IMAGE=eclipse-temurin:17-jdk-noble
-ARG JASPERREPORTS_SERVER_VERSION=10.0.0
+ARG JDK_BASE_IMAGE=eclipse-temurin:17-jdk-noble
+ARG JASPERREPORTS_SERVER_VERSION=10.1.0
 
 FROM ${JDK_BASE_IMAGE} AS worker
 
 ARG JASPERREPORTS_SERVER_VERSION
 ARG CONTAINER_DISTRO=jaspersoft-containers/Docker/scalableQueryEngine
-ENV JASPERREPORTS_SERVER_VERSION ${JASPERREPORTS_SERVER_VERSION:-10.0.0}
+ENV JASPERREPORTS_SERVER_VERSION ${JASPERREPORTS_SERVER_VERSION:-10.1.0}
 ARG JRS_DISTRO=jasperreports-server-pro-${JASPERREPORTS_SERVER_VERSION}-bin
 
 ENV WORKER_HOME /usr/local/scalable-query-engine
@@ -33,7 +33,7 @@ ENV RELEASE_DATE ${RELEASE_DATE:- 13-05-2022}
 
 LABEL "org.jasperosft.name"="Jasper Reports Server Scalable Query Engine" \
       "org.jaspersoft.vendor"="Cloud Software Group, Inc." \
-      "org.jaspersoft.maintainer"="js-eng-infra@tibco.com" \
+      "org.jaspersoft.maintainer"="js-eng-infra@hcl-software.com" \
       "org.jaspersoft.version"=$JASPERREPORTS_SERVER_VERSION \
       "org.jaspersoft.release_date"=$RELEASE_DATE \
       "org.jaspersoft.description"="This image will provide a Scalable Query Engine setup" \

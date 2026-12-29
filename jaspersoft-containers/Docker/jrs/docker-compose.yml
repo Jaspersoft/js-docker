@@ -49,7 +49,7 @@ services:
 
  ##### JasperReportServer Repository
   repository:
-    image: postgres:12
+    image: postgres:15-alpine3.25
     ports:
       - 5432:5432
     environment:

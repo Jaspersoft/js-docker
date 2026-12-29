@@ -20,6 +20,7 @@ case "$PACKAGE_MGR" in
 		;;
 	"apt_get" )
 		apt-get -y update &&
+                apt-get upgrade -y &&
 		apt-get install -y --no-install-recommends apt-utils unzip wget &&
 		apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false
 		rm -rf /var/lib/apt/lists/*

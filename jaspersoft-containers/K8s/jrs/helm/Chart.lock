@@ -1,10 +1,10 @@
 dependencies:
 - name: kubernetes-ingress
   repository: https://haproxytech.github.io/helm-charts
-  version: 1.29.3
+  version: 1.58.3
 - name: kube-prometheus-stack
   repository: https://prometheus-community.github.io/helm-charts
-  version: 60.5.0
+  version: 96.9.2
 - name: elasticsearch
   repository: https://helm.elastic.co
   version: 7.17.3
@@ -14,5 +14,5 @@ dependencies:
 - name: scalable-query-engine
   repository: file://../../scalableQueryEngine/helm
   version: 1.0.0
-digest: sha256:bb4edd8f331289d0a8c1879e1ece10680311d72c89e05793a3974ddeefb4efad
-generated: "2025-11-05T20:51:45.4312213+05:30"
+digest: sha256:917f8e6553a620802649806266f812c947e6285b26284b80acc3ed683ab9acff
+generated: "2026-12-22T19:23:51.8487441+05:30"
