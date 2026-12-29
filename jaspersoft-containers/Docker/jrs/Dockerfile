@@ -4,10 +4,11 @@
 
 
 #ARG TOMCAT_BASE_IMAGE=tomcat:10-jdk17-corretto
-ARG TOMCAT_BASE_IMAGE=tomcat:10.1.43-jdk17-temurin
+ARG TOMCAT_BASE_IMAGE=tomcat:10.1.63-jdk17-temurin-noble
+#ARG TOMCAT_BASE_IMAGE=tomcat:10.1.63-jdk21-temurin-noble
 
 ARG INSTALL_CHROMIUM=false
-ARG JASPERREPORTS_SERVER_VERSION=10.0.0
+ARG JASPERREPORTS_SERVER_VERSION=10.1.0
 
 FROM ${TOMCAT_BASE_IMAGE} AS deployment
 
@@ -19,7 +20,7 @@ ARG JRS_DISTRO=jasperreports-server-pro-${JASPERREPORTS_SERVER_VERSION}-bin
 
 ENV INSTALL_CHROMIUM ${INSTALL_CHROMIUM:-false}
 
-ENV JASPERREPORTS_SERVER_VERSION ${JASPERREPORTS_SERVER_VERSION:-10.0.0}
+ENV JASPERREPORTS_SERVER_VERSION ${JASPERREPORTS_SERVER_VERSION:-10.1.0}
 ENV JRS_HOME /usr/src/jasperreports-server
 ENV BUILDOMATIC_MODE non-interactive
 
@@ -65,7 +66,7 @@ ENV RELEASE_DATE ${RELEASE_DATE:- 13-05-2022}
 
 LABEL "org.jasperosft.name"="JasperReports Server" \
       "org.jaspersoft.vendor"="Cloud Software Group, Inc." \
-      "org.jaspersoft.maintainer"="js-support@tibco.com" \
+      "org.jaspersoft.maintainer"="js-support@hcl-software.com" \
       "org.jaspersoft.version"=$JASPERREPORTS_SERVER_VERSION \
       "org.jaspersoft.release_date"=$RELEASE_DATE \
       "org.jaspersoft.description"="This image will provide a JasperReports Server Web application." \

@@ -1,0 +1,88 @@
+# PostgreSQL repository database for JasperReports Server (K8s)
+# Edit the values marked CHANGE before applying.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repository-postgresql
+  labels:
+    app.kubernetes.io/name: repository-postgresql
+type: Opaque
+stringData:
+  postgres-password: postgres   # CHANGE: must match db.jrs.dbPassword and default_master.properties
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: repository-postgresql
+  labels:
+    app.kubernetes.io/name: repository-postgresql
+spec:
+  selector:
+    app: repository-postgresql
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: repository-postgresql
+  labels:
+    app.kubernetes.io/name: repository-postgresql
+spec:
+  serviceName: repository-postgresql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: repository-postgresql
+  template:
+    metadata:
+      labels:
+        app: repository-postgresql
+        app.kubernetes.io/name: repository-postgresql
+    spec:
+      containers:
+        - name: postgresql
+          image: postgres:15-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgresql
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: repository-postgresql
+                  key: postgres-password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        # storageClassName: gp2        # CHANGE if your cluster has no default StorageClass
+        resources:
+          requests:
+            storage: 10Gi              # CHANGE if needed

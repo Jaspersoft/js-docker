@@ -28,6 +28,7 @@ case "$PACKAGE_MGR" in
 		;;
 	"apt_get" )
 		apt-get -y update &&
+                apt-get upgrade -y &&
 		apt-get install -y --no-install-recommends apt-utils unzip wget
 		if [ "$INSTALL_CHROMIUM" == "true" ]; then
                  # echo "WARNING! Cloud Software Group, Inc. is not liable for license violation of chromium"

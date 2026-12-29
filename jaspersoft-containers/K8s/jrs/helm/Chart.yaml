@@ -1,9 +1,10 @@
+
 apiVersion: v2
 name: jasperserver-pro
 description: JasperReportServer deployment in K8s
 type: application
 version: 1.0.0
-appVersion: "10.0.0"
+appVersion: "10.1.0"
 keywords:
   - Analytics
   - BI Tool
@@ -11,17 +12,17 @@ keywords:
 
 maintainers:
   - name: Jaspersoft
-    email: js-support@tibco.com
+    email: js-support@hcl-software.com
     url: https://www.jaspersoft.com/
 
 dependencies:
   - name: kubernetes-ingress
-    version: 1.29.3
+    version: 1.58.3
     repository: "@haproxytech"
     condition: ingress.enabled
 
   - name: kube-prometheus-stack
-    version: 60.5.0
+    version: 96.9.2
     repository: "@prometheus-community"
     condition: metrics.enabled
 
